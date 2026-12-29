@@ -1,4 +1,4 @@
-const CACHE_NAME = 'swapfile-v8';
+const CACHE_NAME = 'swapfile-v9';
 const OCR_CACHE = 'swapfile-ocr-v1';
 const ASSETS = [
   './',
