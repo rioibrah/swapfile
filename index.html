@@ -176,18 +176,32 @@ summary{width:max-content;max-width:100%;color:var(--accent);font-weight:680;cur
  setTimeout(dismiss,2500);
 })();
 </script>
-<script src="./vendor/jspdf.umd.min.js"></script>
-<script src="./vendor/mammoth.browser.min.js"></script>
-<script src="./vendor/xlsx.full.min.js"></script>
-<script src="./vendor/jszip.min.js"></script>
-<script src="./vendor/html2canvas.min.js"></script>
-<script src="./vendor/markdown-it.umd.min.js"></script>
-<script src="./vendor/ocr/tesseract.min.js"></script>
 <script type="module">
-import * as pdfjsLib from './vendor/pdf.min.mjs';
 const $=id=>document.getElementById(id);
 const sheet=['Excel (.xlsx)','CSV','JSON'];
 const OCR_CACHE='swapfile-ocr-v1';
+const libraryLoads=new Map();
+function loadLibrary(src,name){
+ if(window[name])return Promise.resolve(window[name]);
+ if(libraryLoads.has(src))return libraryLoads.get(src);
+ const loading=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');
+  script.src=src;script.async=true;
+  script.onload=()=>{
+   const library=window[name];
+   script.remove();
+   if(!library){libraryLoads.delete(src);reject(Error(`Converter library unavailable: ${name}`));return}
+   resolve(library);
+  };
+  script.onerror=()=>{
+   script.remove();libraryLoads.delete(src);
+   reject(Error(`Could not load converter library: ${name}`));
+  };
+  document.head.append(script);
+ });
+ libraryLoads.set(src,loading);
+ return loading;
+}
 const OCR_ASSETS=[
  'vendor/ocr/worker.min.js',
  'vendor/ocr/core/tesseract-core-lstm.wasm.js',
@@ -198,7 +212,6 @@ const OCR_ASSETS=[
  'vendor/ocr/core/tesseract-core-relaxedsimd-lstm.wasm',
  'vendor/ocr/lang/eng.traineddata.gz'
 ];
-const markdown=window.markdownit({html:false,linkify:false,typographer:false});
 const options={pdf:['Word (.docx; editable)','Word (.docx; page images)','Text','JPG images (zip)'],docx:['PDF','Text','Web page'],xlsx:sheet,xls:sheet,csv:sheet,md:['HTML','PDF','Text'],image:['JPG','PNG','WEBP','PDF']};
 let file,kind,downloadUrl;
 $('f').onchange=()=>{if(downloadUrl){URL.revokeObjectURL(downloadUrl);downloadUrl=undefined}
@@ -279,6 +292,7 @@ function wordTable(rows){
  return'<w:tbl><w:tblPr><w:tblW w:w="'+pageWidth+'" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders>'+borders+'</w:tblBorders><w:tblCellMar><w:top w:w="70" w:type="dxa"/><w:left w:w="90" w:type="dxa"/><w:bottom w:w="70" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>'+grid+'</w:tblGrid>'+tableRows+'</w:tbl>';
 }
 async function docx(text){
+ const JSZip=await loadLibrary('./vendor/jszip.min.js','JSZip');
  const z=new JSZip(),pages=text.split('\f');let body='',titleAdded=false;
  pages.forEach((page,index)=>{
   const lines=page.split('\n');
@@ -308,6 +322,7 @@ async function docx(text){
  return generateDocxBlob(z);
 }
 async function docxWithPageImages(pages){
+ const JSZip=await loadLibrary('./vendor/jszip.min.js','JSZip');
  const z=new JSZip(),first=pages[0],pageWidth=first.width, pageHeight=first.height;
  const emu=value=>Math.round(value*9525),twips=value=>Math.round(value*15);
  const relationships=pages.map((_,i)=>`<Relationship Id="image${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/page-${i+1}.jpg"/>`).join('');
@@ -362,6 +377,7 @@ function extractPdfText(items){
 }
 async function createOcrWorker(){
  if(!await offlineOcrReady())throw Error('OCR is not prepared. Connect, then select “Prepare English OCR for offline use” first.');
+ const Tesseract=await loadLibrary('./vendor/ocr/tesseract.min.js','Tesseract');
  return Tesseract.createWorker('eng',1,{
   workerPath:new URL('./vendor/ocr/worker.min.js',location.href).href,
   corePath:new URL('./vendor/ocr/core/',location.href).href,
@@ -373,9 +389,13 @@ async function createOcrWorker(){
  });
 }
 async function fromPdf(to){
+ const pdfjsLib=await import('./vendor/pdf.min.mjs');
  pdfjsLib.GlobalWorkerOptions.workerSrc='./vendor/pdf.worker.min.mjs';
  const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
- const zip=new JSZip(),pageTexts=[],layoutPages=[];let ocrWorker=null;
+ const pageTexts=[],layoutPages=[];let zip,ocrWorker=null;
+ if(to==='JPG images (zip)'){
+  const JSZip=await loadLibrary('./vendor/jszip.min.js','JSZip');zip=new JSZip();
+ }
  try{
   for(let n=1;n<=pdf.numPages;n++){
    $('msg').textContent=`Page ${n} of ${pdf.numPages}`;
@@ -406,6 +426,8 @@ async function fromPdf(to){
  return to==='Text'?[textBlob(text),'txt']:[await docx(pageTexts.join('\f')),'docx'];
 }
 async function htmlToPdf(html){
+ const jspdf=await loadLibrary('./vendor/jspdf.umd.min.js','jspdf');
+ await loadLibrary('./vendor/html2canvas.min.js','html2canvas');
  const container=document.createElement('article'),template=document.createElement('template'),style=document.createElement('style');
  style.textContent='body{font:16px/1.45 Arial,sans-serif;color:#111}h1{font-size:28px}h2{font-size:23px}h3{font-size:19px}p{margin:0 0 12px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #777;padding:5px}img{max-width:100%;height:auto}pre{white-space:pre-wrap}';
  template.innerHTML=html;container.style.cssText='position:fixed;left:0;top:0;width:760px;padding:24px;box-sizing:border-box;background:#fff;color:#111;z-index:-1';
@@ -417,6 +439,7 @@ async function htmlToPdf(html){
  }finally{container.remove()}
 }
 async function fromDocx(to){
+ const mammoth=await loadLibrary('./vendor/mammoth.browser.min.js','mammoth');
  const data={arrayBuffer:await file.arrayBuffer()},converted=await mammoth.convertToHtml(data);
  if(to==='Web page')return[textBlob('<!doctype html><meta charset="utf-8">'+converted.value,'text/html'),'html'];
  const text=(await mammoth.extractRawText(data)).value;
@@ -424,7 +447,8 @@ async function fromDocx(to){
  return[await htmlToPdf(converted.value),'pdf'];
 }
 async function fromMarkdown(to){
- const html=markdown.render(await file.text());
+ const markdownit=await loadLibrary('./vendor/markdown-it.umd.min.js','markdownit');
+ const html=markdownit({html:false,linkify:false,typographer:false}).render(await file.text());
  if(to==='HTML')return[textBlob('<!doctype html><meta charset="utf-8"><article>'+html+'</article>','text/html'),'html'];
  if(to==='PDF')return[await htmlToPdf(html),'pdf'];
  const container=document.createElement('div');container.innerHTML=html;
@@ -437,6 +461,7 @@ async function fromMarkdown(to){
  return[textBlob(lines.join('\n\n')),'txt'];
 }
 async function fromSheet(to){
+ const XLSX=await loadLibrary('./vendor/xlsx.full.min.js','XLSX');
  const wb=kind==='csv'?XLSX.read(await file.text(),{type:'string',raw:true}):XLSX.read(await file.arrayBuffer());
  const ws=wb.Sheets[wb.SheetNames[0]];
  if(to==='CSV')return[textBlob('\ufeff'+XLSX.utils.sheet_to_csv(ws),'text/csv'),'csv'];
@@ -445,7 +470,8 @@ async function fromSheet(to){
 async function fromImage(to){const img=await createImageBitmap(file),c=document.createElement('canvas');
  c.width=img.width;c.height=img.height;const x=c.getContext('2d');
  if(to!=='PNG'&&to!=='WEBP'){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(img,0,0);
- if(to==='PDF'){const d=new jspdf.jsPDF({unit:'px',format:[c.width,c.height],orientation:c.width>c.height?'l':'p',hotfixes:['px_scaling']});
+ if(to==='PDF'){const jspdf=await loadLibrary('./vendor/jspdf.umd.min.js','jspdf');
+  const d=new jspdf.jsPDF({unit:'px',format:[c.width,c.height],orientation:c.width>c.height?'l':'p',hotfixes:['px_scaling']});
   d.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,c.width,c.height);return[d.output('blob'),'pdf']}
  const e=to.toLowerCase();return[await toBlob(c,'image/'+(e==='jpg'?'jpeg':e)),e]}
 $('go').onclick=async()=>{
