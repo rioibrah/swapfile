@@ -121,7 +121,7 @@ summary{width:max-content;max-width:100%;color:var(--accent);font-weight:680;cur
   <p id="installHelp">Install Swapfile free for quick access. Visit once while online so the app can save its files for offline use.</p>
   <button id="installApp" type="button" hidden>Install Swapfile</button>
  </aside>
- <p class="hint">PDF-to-Word can extract editable text or keep pages as images. Word-to-PDF keeps basic formatting; complex layouts may vary.</p>
+ <p class="hint">Choose Word (.docx; editable) for an editable document. Page-image Word output preserves appearance but is not editable. Word-to-PDF keeps basic formatting; complex layouts may vary.</p>
 </section>
 <footer class="signature" aria-label="Msangi">
  <svg class="signature-mark" viewBox="0 0 48 48" role="img" aria-label="M mark">
@@ -155,7 +155,7 @@ const OCR_ASSETS=[
  'vendor/ocr/lang/eng.traineddata.gz'
 ];
 const markdown=window.markdownit({html:false,linkify:false,typographer:false});
-const options={pdf:['Word (.docx)','Word (.docx; keep layout)','Text','JPG images (zip)'],docx:['PDF','Text','Web page'],xlsx:sheet,xls:sheet,csv:sheet,md:['HTML','PDF','Text'],image:['JPG','PNG','WEBP','PDF']};
+const options={pdf:['Word (.docx; editable)','Word (.docx; page images)','Text','JPG images (zip)'],docx:['PDF','Text','Web page'],xlsx:sheet,xls:sheet,csv:sheet,md:['HTML','PDF','Text'],image:['JPG','PNG','WEBP','PDF']};
 let file,kind,downloadUrl;
 $('f').onchange=()=>{if(downloadUrl){URL.revokeObjectURL(downloadUrl);downloadUrl=undefined}
  file=$('f').files[0];$('out').textContent='';if(!file)return;
@@ -270,7 +270,7 @@ async function fromPdf(to){
   for(let n=1;n<=pdf.numPages;n++){
    $('msg').textContent=`Page ${n} of ${pdf.numPages}`;
    const page=await pdf.getPage(n);
-   if(to==='JPG images (zip)'||to.includes('keep layout')){
+   if(to==='JPG images (zip)'||to.includes('page images')){
     const rendered=await renderPdfPage(page,1.5,8_000_000),blob=await toBlob(rendered.canvas,'image/jpeg');
     if(to==='JPG images (zip)')zip.file(`page-${n}.jpg`,blob);
     else layoutPages.push({blob,width:rendered.width,height:rendered.height});
@@ -290,7 +290,7 @@ async function fromPdf(to){
   }
  }finally{if(ocrWorker)await ocrWorker.terminate()}
  if(to==='JPG images (zip)')return[await zip.generateAsync({type:'blob'}),'zip'];
- if(to.includes('keep layout'))return[await docxWithPageImages(layoutPages),'docx'];
+ if(to.includes('page images'))return[await docxWithPageImages(layoutPages),'docx'];
  const text=pageTexts.join('\n\n');
  if(!text.trim())throw Error('No text found, including after OCR.');
  return to==='Text'?[textBlob(text),'txt']:[await docx(pageTexts.join('\f')),'docx'];
