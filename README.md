@@ -7,8 +7,10 @@ Files are processed on your device and are not uploaded.
 
 Open <https://rioibrah.github.io/swapfile/> once while online.
 
-- **Android:** In Chrome, tap **Install Swapfile** when offered, or open the
-  menu (`⋮`) and choose **Install app** or **Add to Home screen**.
+- **Android 8.0+:** In Chrome, tap **Install Swapfile** when offered, or open
+  the three-dot menu and choose **Install app** or **Add to Home screen**.
+  Chrome may put it in the app list first; long-press its icon there to add a
+  home-screen shortcut.
 - **iPhone or iPad:** Open the page in Safari, tap **Share**, then choose
   **Add to Home Screen**.
 

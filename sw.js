@@ -1,4 +1,4 @@
-const CACHE_NAME = 'swapfile-v7';
+const CACHE_NAME = 'swapfile-v8';
 const OCR_CACHE = 'swapfile-ocr-v1';
 const ASSETS = [
   './',
@@ -7,6 +7,7 @@ const ASSETS = [
   './icon-180.png',
   './icon-192.png',
   './icon-512.png',
+  './icon-512-maskable.png',
   './vendor/pdf.min.mjs',
   './vendor/pdf.worker.min.mjs',
   './vendor/jspdf.umd.min.js',

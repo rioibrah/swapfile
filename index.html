@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Convert common files privately on your device with Swapfile.">
-<meta name="theme-color" content="#174f70">
+<meta name="theme-color" content="#17638a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>Swapfile — private file converter</title>
@@ -93,7 +93,7 @@ summary{width:max-content;max-width:100%;color:var(--accent);font-weight:680;cur
 <section class="card" aria-labelledby="title">
  <header class="brand">
   <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
-   <rect x="2" y="2" width="60" height="60" rx="19" fill="var(--soft)"/>
+   <rect x="2" y="2" width="60" height="60" rx="30" fill="var(--soft)"/>
    <path d="M17 43V20l15 15 15-15v23" fill="none" stroke="var(--accent)" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/>
    <path d="M42 43h6V31" fill="none" stroke="#39a883" stroke-linecap="round" stroke-width="4"/>
   </svg>
@@ -359,34 +359,35 @@ let installPrompt=null;
 const isIos=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const isAndroid=/android/i.test(navigator.userAgent);
 const isInstalled=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const installedMessage=isAndroid?'Swapfile is installed. Find it in your app list; long-press it to add a Home screen shortcut. Open it once online before using it offline.':'Swapfile is installed. Open it from your home screen for offline use.';
 if(isInstalled){
- installHelp.textContent='Swapfile is installed. Open it from your home screen for offline use.';
+ installHelp.textContent=installedMessage;
 }else if(isIos){
  installHelp.textContent='On iPhone or iPad, open this page in Safari, tap Share, then choose “Add to Home Screen”. Install is free.';
 }else if(isAndroid){
  installButton.hidden=false;
- installHelp.textContent='Install free from Chrome, or use the browser menu and choose “Install app” or “Add to Home screen”.';
+ installHelp.textContent='Install free from Chrome. If the icon is not on your home screen, find Swapfile in your app list and long-press it to add a shortcut.';
 }
 window.addEventListener('beforeinstallprompt',event=>{
  event.preventDefault();installPrompt=event;installButton.hidden=false;
 });
 installButton.onclick=async()=>{
  if(!installPrompt){
-  installHelp.textContent=isAndroid?'In Chrome, open the menu (⋮) and tap “Install app” or “Add to Home screen”.':'Use your browser menu to install Swapfile.';
+  installHelp.textContent=isAndroid?'In Chrome, open the three-dot menu and tap “Install app” or “Add to Home screen”. Then find Swapfile in your app list if no home-screen icon appears.':'Use your browser menu to install Swapfile.';
   return;
  }
  installButton.disabled=true;
  try{
   await installPrompt.prompt();
   const choice=await installPrompt.userChoice;
-  installHelp.textContent=choice.outcome==='accepted'?'Swapfile is installed. Open it from your home screen for offline use.':'Install was cancelled. You can install later from your browser menu.';
+  installHelp.textContent=choice.outcome==='accepted'?installedMessage:'Install was cancelled. You can install later from your browser menu.';
   installPrompt=null;installButton.hidden=true;
  }catch(e){
   installHelp.textContent='The browser could not open its install prompt: '+(e instanceof Error?e.message:String(e));
  }finally{installButton.disabled=false}
 };
 window.addEventListener('appinstalled',()=>{
- installHelp.textContent='Swapfile is installed. Open it from your home screen for offline use.';
+ installHelp.textContent=installedMessage;
  installButton.hidden=true;
 });
 if('serviceWorker' in navigator){
