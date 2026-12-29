@@ -21,6 +21,8 @@ online before it can be used offline.
 ## Notes
 
 - PDF-to-Word can extract editable text or preserve page appearance as images.
+- Word downloads are standard `.docx` files; open them in Word without
+  extracting the internal files.
 - Word-to-PDF preserves basic formatting; complex layouts may vary.
 - Scanned-PDF OCR adds a large download and takes extra processing time.
 - Visitor analytics and individual install tracking are not enabled.
