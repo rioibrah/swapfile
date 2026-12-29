@@ -12,20 +12,26 @@
 <style>
 :root{
  color-scheme:light;
- --bg:#f2f6f8;--surface:#fff;--text:#172d3a;--muted:#5d707b;
+ --bg:#f6fafb;--surface:#fff;--text:#172d3a;--muted:#5d707b;
  --accent:#17638a;--accent-hover:#124e6d;--on-accent:#fff;
- --line:#d4e0e5;--soft:#e9f2f5;--focus:#f0ad4e;
+ --line:#d4e0e5;--soft:#edf5f7;--focus:#f0ad4e;
+ --glow-blue:rgba(198,229,237,.78);--glow-green:rgba(225,241,231,.7);
  --shadow:0 22px 64px rgba(27,63,79,.12);
 }
 @media(prefers-color-scheme:dark){
  :root{color-scheme:dark;--bg:#111b22;--surface:#192832;--text:#edf5f7;--muted:#b6c5ca;
   --accent:#84c9e6;--accent-hover:#a4dcf2;--on-accent:#0c2530;--line:#344a54;
-  --soft:#203741;--focus:#ffd076;--shadow:0 22px 64px rgba(0,0,0,.28)}
+  --soft:#203741;--focus:#ffd076;--glow-blue:rgba(28,73,90,.72);--glow-green:rgba(28,83,65,.5);
+  --shadow:0 22px 64px rgba(0,0,0,.28)}
 }
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;min-height:100svh;padding:24px 16px 16px;
- background:radial-gradient(ellipse at top,#e2f0f4 0,transparent 48%),var(--bg);
+body{position:relative;isolation:isolate;margin:0;min-height:100vh;min-height:100svh;padding:24px 16px 16px;
+ background:var(--bg);
  color:var(--text);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body::before{content:"";position:fixed;inset:-44px;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse at 14% 10%,var(--glow-blue),transparent 48%),
+  radial-gradient(ellipse at 88% 78%,var(--glow-green),transparent 50%);
+ filter:blur(34px)}
 main{width:min(100%,640px);margin:clamp(16px,5vh,54px) auto 0}
 .card{padding:clamp(24px,6vw,42px);border:1px solid var(--line);border-radius:26px;
  background:var(--surface);box-shadow:var(--shadow)}
@@ -79,17 +85,43 @@ summary{width:max-content;max-width:100%;color:var(--accent);font-weight:680;cur
 .signature-name{font-size:1.2rem;font-weight:780;letter-spacing:.16em;text-transform:lowercase;
  background:linear-gradient(110deg,#17638a,#39a883 70%,#c08a45);background-clip:text;color:transparent}
 .signature-caption{color:var(--muted);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase}
+.splash-screen{position:fixed;inset:0;z-index:10;display:grid;place-items:center;overflow:hidden;
+ padding:24px;background:rgba(247,251,252,.82);-webkit-backdrop-filter:blur(22px);backdrop-filter:blur(22px);
+ opacity:1;visibility:visible;transition:opacity .7s ease,visibility 0s linear .7s}
+.splash-screen::before{content:"";position:absolute;inset:-50px;z-index:-1;
+ background:radial-gradient(ellipse at 22% 20%,rgba(205,235,241,.92),transparent 48%),
+  radial-gradient(ellipse at 78% 78%,rgba(226,243,231,.9),transparent 48%);
+ filter:blur(32px)}
+.splash-screen--leaving{opacity:0;visibility:hidden;pointer-events:none}
+.splash-brand{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;
+ text-align:center;animation:splash-arrive .75s cubic-bezier(.2,.75,.25,1) both}
+.splash-mark{width:104px;height:104px;margin-bottom:8px}
+.splash-name{font-size:clamp(1.6rem,6vw,2rem);font-weight:780;letter-spacing:.18em;text-transform:lowercase;
+ background:linear-gradient(110deg,#17638a,#39a883 70%,#c08a45);background-clip:text;color:transparent}
+.splash-caption{color:#637983;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase}
+@keyframes splash-arrive{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:480px){
  body{padding:12px 12px max(16px,env(safe-area-inset-bottom))}
  main{margin:12px auto 0}
  .card{border-radius:20px;padding:24px 20px}
  .brand{margin-bottom:22px}
 }
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
-<main>
+<div class="splash-screen" id="splash" role="status" aria-label="Swapfile starting">
+ <div class="splash-brand">
+  <svg class="splash-mark" viewBox="0 0 48 48" role="img" aria-label="Msangi M mark">
+   <circle cx="24" cy="24" r="22" fill="#f9fcfd" stroke="#d3e7ed" stroke-width="1.5"/>
+   <defs><linearGradient id="splashGradient" x1="5" y1="8" x2="42" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#17638a"/><stop offset=".62" stop-color="#39a883"/><stop offset="1" stop-color="#c08a45"/></linearGradient></defs>
+   <path d="M8 36V12l16 17 16-17v24M32 36h8V26" fill="none" stroke="url(#splashGradient)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.2"/>
+  </svg>
+  <span class="splash-name">msangi</span>
+  <span class="splash-caption">Made with care</span>
+ </div>
+</div>
+<main id="appMain" aria-hidden="true">
 <section class="card" aria-labelledby="title">
  <header class="brand">
   <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
@@ -125,6 +157,7 @@ summary{width:max-content;max-width:100%;color:var(--accent);font-weight:680;cur
 </section>
 <footer class="signature" aria-label="Msangi">
  <svg class="signature-mark" viewBox="0 0 48 48" role="img" aria-label="M mark">
+  <circle cx="24" cy="24" r="22" fill="#f9fcfd" stroke="#d3e7ed" stroke-width="1.5"/>
   <defs><linearGradient id="msangiGradient" x1="5" y1="8" x2="42" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#17638a"/><stop offset=".62" stop-color="#39a883"/><stop offset="1" stop-color="#c08a45"/></linearGradient></defs>
   <path d="M8 36V12l16 17 16-17v24M32 36h8V26" fill="none" stroke="url(#msangiGradient)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.2"/>
  </svg>
@@ -132,6 +165,22 @@ summary{width:max-content;max-width:100%;color:var(--accent);font-weight:680;cur
  <span class="signature-caption">Made with care</span>
 </footer>
 </main>
+<script>
+(()=>{
+ const splash=document.getElementById('splash'),appMain=document.getElementById('appMain');
+ let dismissed=false;
+ const dismiss=()=>{
+  if(dismissed)return;
+  dismissed=true;appMain.removeAttribute('aria-hidden');splash.setAttribute('aria-hidden','true');
+  splash.classList.add('splash-screen--leaving');
+  setTimeout(()=>splash.remove(),750);
+ };
+ const reveal=()=>setTimeout(dismiss,550);
+ if(document.readyState==='complete')reveal();
+ else window.addEventListener('load',reveal,{once:true});
+ setTimeout(dismiss,2500);
+})();
+</script>
 <script src="./vendor/jspdf.umd.min.js"></script>
 <script src="./vendor/mammoth.browser.min.js"></script>
 <script src="./vendor/xlsx.full.min.js"></script>
