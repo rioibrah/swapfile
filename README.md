@@ -20,7 +20,9 @@ online before it can be used offline.
 
 ## Notes
 
-- PDF-to-Word can extract editable text or preserve page appearance as images.
+- Editable PDF-to-Word output attempts to retain headings, bullets, and simple
+  tables; complex layouts may vary. Page-image output preserves appearance but
+  is not editable.
 - Word downloads are standard `.docx` files; open them in Word without
   extracting the internal files.
 - Word-to-PDF preserves basic formatting; complex layouts may vary.

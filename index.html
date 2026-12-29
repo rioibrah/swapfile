@@ -121,7 +121,7 @@ summary{width:max-content;max-width:100%;color:var(--accent);font-weight:680;cur
   <p id="installHelp">Install Swapfile free for quick access. Visit once while online so the app can save its files for offline use.</p>
   <button id="installApp" type="button" hidden>Install Swapfile</button>
  </aside>
- <p class="hint">Choose Word (.docx; editable) for an editable document. Page-image Word output preserves appearance but is not editable. Word-to-PDF keeps basic formatting; complex layouts may vary.</p>
+ <p class="hint">Editable Word output keeps text and attempts to format headings, bullets, and simple tables; complex PDF layouts can vary. Page-image Word output preserves appearance but is not editable.</p>
 </section>
 <footer class="signature" aria-label="Msangi">
  <svg class="signature-mark" viewBox="0 0 48 48" role="img" aria-label="M mark">
@@ -194,15 +194,73 @@ const toBlob=(c,type)=>new Promise((ok,no)=>c.toBlob(b=>b&&b.type===type?ok(b):n
 const esc=s=>s.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
 const DOCX_MIME='application/vnd.openxmlformats-officedocument.wordprocessingml.document';
 const generateDocxBlob=zip=>zip.generateAsync({type:'blob',mimeType:DOCX_MIME});
+function wordParagraph(text,kind='normal'){
+ const clean=text.trim();
+ if(!clean)return'<w:p/>';
+ const allCaps=(clean.match(/[A-Z]/g)||[]).length>2&&!/[a-z]/.test(clean);
+ const heading=/^(?:\d+(?:\.\d+)*[.)]\s|Section\s+\d+\s*[:.])/i.test(clean);
+ const bullet=/^[•·*'’\-]\s*/.test(clean);
+ if(kind==='normal')kind=heading?'heading':allCaps?'label':bullet?'bullet':'normal';
+ const content=kind==='bullet'?'• '+clean.replace(/^[•·*'’\-]\s*/,''):clean;
+ const style=kind==='title'
+  ?'<w:jc w:val="center"/><w:spacing w:before="120" w:after="160"/><w:keepNext/>'
+  :kind==='heading'
+   ?'<w:spacing w:before="220" w:after="80"/><w:keepNext/>'
+   :kind==='label'
+    ?'<w:spacing w:before="140" w:after="50"/><w:keepNext/>'
+    :kind==='bullet'
+     ?'<w:ind w:left="420" w:hanging="240"/><w:spacing w:after="40"/>'
+     :'<w:spacing w:after="100"/>';
+ const runProps=kind==='title'?'<w:b/><w:color w:val="17638A"/><w:sz w:val="32"/>'
+  :kind==='heading'?'<w:b/><w:color w:val="17638A"/><w:sz w:val="26"/>'
+   :kind==='label'?'<w:b/><w:sz w:val="22"/>':'<w:sz w:val="22"/>';
+ const runs=content.split('\t').map(part=>part?'<w:r><w:rPr>'+runProps+'</w:rPr><w:t xml:space="preserve">'+esc(part)+'</w:t></w:r>':'').join('<w:r><w:tab/></w:r>');
+ return'<w:p><w:pPr>'+style+'</w:pPr>'+runs+'</w:p>';
+}
+function wordTable(rows){
+ const columns=Math.max(...rows.map(row=>row.length));
+ const pageWidth=10466,weights=Array.from({length:columns},(_,i)=>Math.max(6,Math.min(28,Math.max(...rows.map(row=>(row[i]||'').length+2)))));
+ const totalWeight=weights.reduce((sum,value)=>sum+value,0),widths=weights.map(value=>Math.floor(pageWidth*value/totalWeight));
+ widths[widths.length-1]+=pageWidth-widths.reduce((sum,value)=>sum+value,0);
+ const borders='<w:top w:val="single" w:sz="4" w:color="B8C9CE"/><w:left w:val="single" w:sz="4" w:color="B8C9CE"/><w:bottom w:val="single" w:sz="4" w:color="B8C9CE"/><w:right w:val="single" w:sz="4" w:color="B8C9CE"/><w:insideH w:val="single" w:sz="4" w:color="B8C9CE"/><w:insideV w:val="single" w:sz="4" w:color="B8C9CE"/>';
+ const grid=widths.map(width=>'<w:gridCol w:w="'+width+'"/>').join('');
+ const tableRows=rows.map((row,index)=>{
+  const cells=Array.from({length:columns},(_,column)=>{
+   const text=row[column]||'',header=index===0,props='<w:tcW w:w="'+widths[column]+'" w:type="dxa"/>'+(header?'<w:shd w:fill="E8F3F7"/>':'')+'<w:vAlign w:val="center"/>';
+   const run='<w:r><w:rPr>'+(header?'<w:b/>':'')+'<w:sz w:val="18"/></w:rPr><w:t xml:space="preserve">'+esc(text)+'</w:t></w:r>';
+   return'<w:tc><w:tcPr>'+props+'</w:tcPr><w:p><w:pPr><w:spacing w:after="0"/></w:pPr>'+run+'</w:p></w:tc>';
+  }).join('');
+  return'<w:tr>'+(index===0?'<w:trPr><w:tblHeader/></w:trPr>':'')+cells+'</w:tr>';
+ }).join('');
+ return'<w:tbl><w:tblPr><w:tblW w:w="'+pageWidth+'" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblBorders>'+borders+'</w:tblBorders><w:tblCellMar><w:top w:w="70" w:type="dxa"/><w:left w:w="90" w:type="dxa"/><w:bottom w:w="70" w:type="dxa"/><w:right w:w="90" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>'+grid+'</w:tblGrid>'+tableRows+'</w:tbl>';
+}
 async function docx(text){
- const z=new JSZip(),pages=text.split('\f');let body='';
+ const z=new JSZip(),pages=text.split('\f');let body='',titleAdded=false;
  pages.forEach((page,index)=>{
-  body+=page.split('\n').map(line=>'<w:p><w:r><w:t xml:space="preserve">'+esc(line)+'</w:t></w:r></w:p>').join('');
+  const lines=page.split('\n');
+  for(let i=0;i<lines.length;i++){
+   const line=lines[i],cells=line.split('\t').map(cell=>cell.trim());
+   while(cells.length>0&&cells[cells.length-1]==='')cells.pop();
+   if(cells.length>=3&&cells.filter(Boolean).length>=3){
+    const rows=[cells];let next=i+1;
+    while(next<lines.length){
+     const row=lines[next].split('\t').map(cell=>cell.trim());
+     while(row.length>0&&row[row.length-1]==='')row.pop();
+     if(row.length<3||row.filter(Boolean).length<3)break;
+     rows.push(row);next++;
+    }
+    if(rows.length>=3){body+=wordTable(rows);i=next-1;continue}
+   }
+   const clean=line.trim(),allCaps=(clean.match(/[A-Z]/g)||[]).length>2&&!/[a-z]/.test(clean);
+   const kind=index===0&&!titleAdded&&clean&&!allCaps?'title':undefined;
+   if(kind)titleAdded=true;
+   body+=wordParagraph(line,kind);
+  }
   if(index<pages.length-1)body+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
  });
  z.file('[Content_Types].xml','<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
  z.file('_rels/.rels','<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
- z.file('word/document.xml','<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr/></w:body></w:document>');
+ z.file('word/document.xml','<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="720" w:right="720" w:bottom="720" w:left="720"/></w:sectPr></w:body></w:document>');
  return generateDocxBlob(z);
 }
 async function docxWithPageImages(pages){
@@ -237,15 +295,23 @@ function extractPdfText(items){
  let text='',previous=null;
  for(const item of items){
   if(!item.str)continue;
+  const whitespace=/^\s+$/.test(item.str);
   if(previous){
    const size=Math.max(1,item.height||previous.height||1);
    const newLine=previous.hasEOL||Math.abs((previous.transform[5]||0)-(item.transform[5]||0))>size*0.45;
    if(newLine)text+='\n';
+   else if(whitespace){
+    if((item.width||0)>size*0.85)text+='\t';
+    else if(!/\s$/.test(text))text+=' ';
+    previous=item;continue;
+   }
    else{
     const gap=(item.transform[4]||0)-((previous.transform[4]||0)+(previous.width||0));
-    if(gap>size*0.15&&!/\s$/.test(previous.str)&&!/^\s/.test(item.str))text+=' ';
+    if(gap>size*1.7&&!/\s$/.test(previous.str)&&!/^\s/.test(item.str))text+='\t';
+    else if(gap>size*0.15&&!/\s$/.test(previous.str)&&!/^\s/.test(item.str))text+=' ';
    }
   }
+  if(whitespace){previous=item;continue}
   text+=item.str;previous=item;
  }
  return text.trim();
