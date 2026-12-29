@@ -36,8 +36,7 @@ body::before{content:"";position:fixed;inset:-44px;z-index:-1;pointer-events:non
 main{width:min(100%,640px);margin:clamp(16px,5vh,54px) auto 0}
 .card{padding:clamp(24px,6vw,42px);border:1px solid var(--line);border-radius:26px;
  background:var(--surface);box-shadow:var(--shadow)}
-.brand{display:flex;align-items:center;gap:14px;margin-bottom:28px}
-.brand-mark{width:52px;height:52px;flex:none}
+.brand{margin-bottom:28px}
 h1{margin:0;font-size:clamp(1.8rem,6vw,2.35rem);line-height:1.08;letter-spacing:-.045em}
 .tagline{margin:6px 0 0;color:var(--muted)}
 .privacy{display:inline-flex;align-items:center;gap:8px;margin:0 0 22px;padding:7px 11px;
@@ -125,11 +124,6 @@ summary{width:max-content;max-width:100%;color:var(--accent);font-weight:680;cur
 <main id="appMain" aria-hidden="true">
 <section class="card" aria-labelledby="title">
  <header class="brand">
-  <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
-   <circle cx="24" cy="24" r="22" fill="#f9fcfd" stroke="#d3e7ed" stroke-width="1.5"/>
-   <defs><linearGradient id="brandGradient" x1="5" y1="8" x2="42" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#17638a"/><stop offset=".62" stop-color="#39a883"/><stop offset="1" stop-color="#c08a45"/></linearGradient></defs>
-   <path d="M8 36V12l16 17 16-17v24M32 36h8V26" fill="none" stroke="url(#brandGradient)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.2"/>
-  </svg>
   <div><h1 id="title">Swapfile</h1><p class="tagline">A simple, private file converter.</p></div>
  </header>
  <p class="privacy"><span class="privacy-mark" aria-hidden="true"></span>Files stay on this device</p>
