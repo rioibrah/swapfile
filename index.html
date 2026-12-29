@@ -1,0 +1,397 @@
+<!doctype html><html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Convert common files privately on your device with Swapfile.">
+<meta name="theme-color" content="#174f70">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Swapfile — private file converter</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+ color-scheme:light;
+ --bg:#f2f6f8;--surface:#fff;--text:#172d3a;--muted:#5d707b;
+ --accent:#17638a;--accent-hover:#124e6d;--on-accent:#fff;
+ --line:#d4e0e5;--soft:#e9f2f5;--focus:#f0ad4e;
+ --shadow:0 22px 64px rgba(27,63,79,.12);
+}
+@media(prefers-color-scheme:dark){
+ :root{color-scheme:dark;--bg:#111b22;--surface:#192832;--text:#edf5f7;--muted:#b6c5ca;
+  --accent:#84c9e6;--accent-hover:#a4dcf2;--on-accent:#0c2530;--line:#344a54;
+  --soft:#203741;--focus:#ffd076;--shadow:0 22px 64px rgba(0,0,0,.28)}
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;min-height:100svh;padding:24px 16px 16px;
+ background:radial-gradient(ellipse at top,#e2f0f4 0,transparent 48%),var(--bg);
+ color:var(--text);font:16px/1.55 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{width:min(100%,640px);margin:clamp(16px,5vh,54px) auto 0}
+.card{padding:clamp(24px,6vw,42px);border:1px solid var(--line);border-radius:26px;
+ background:var(--surface);box-shadow:var(--shadow)}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:28px}
+.brand-mark{width:52px;height:52px;flex:none}
+h1{margin:0;font-size:clamp(1.8rem,6vw,2.35rem);line-height:1.08;letter-spacing:-.045em}
+.tagline{margin:6px 0 0;color:var(--muted)}
+.privacy{display:inline-flex;align-items:center;gap:8px;margin:0 0 22px;padding:7px 11px;
+ border-radius:999px;background:var(--soft);color:var(--text);font-size:.88rem;font-weight:650}
+.privacy-mark{width:8px;height:8px;border-radius:50%;background:#319c76;box-shadow:0 0 0 3px rgba(49,156,118,.14)}
+.field{margin-top:18px}
+label{display:block;margin:0 0 7px;font-weight:680}
+input[type=file],select{width:100%;min-height:54px;padding:12px 14px;border:1px solid var(--line);
+ border-radius:13px;background:var(--surface);color:var(--text);font:inherit}
+input[type=file]{border:1.5px dashed var(--accent);background:color-mix(in srgb,var(--soft) 48%,var(--surface));cursor:pointer}
+input[type=file]::file-selector-button{margin-right:12px;padding:7px 11px;border:0;border-radius:8px;
+ background:var(--soft);color:var(--text);font:inherit;font-weight:650;cursor:pointer}
+select{appearance:auto}
+button,.download-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;
+ width:100%;min-height:52px;padding:12px 18px;border:1px solid transparent;border-radius:13px;
+ font:inherit;font-weight:700;text-align:center;text-decoration:none;cursor:pointer;
+ transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease}
+button{margin-top:18px;background:var(--accent);color:var(--on-accent)}
+button:disabled{opacity:.55;cursor:not-allowed}
+button.secondary{margin-top:12px;background:var(--surface);color:var(--text);border-color:var(--line)}
+button[hidden]{display:none}
+a{color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{
+ outline:3px solid var(--focus);outline-offset:3px}
+@media(hover:hover){
+ button:not(:disabled):hover,.download-button:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(23,99,138,.18)}
+ button:not(:disabled):hover{background:var(--accent-hover)}
+ button.secondary:hover{background:var(--soft);border-color:var(--accent);color:var(--text)}
+ .download-button:hover{background:var(--accent-hover)}
+}
+button:active:not(:disabled),.download-button:active{transform:translateY(0)}
+.hint{margin:8px 0 0;color:var(--muted);font-size:.9rem}
+.status{min-height:1.6em;margin:18px 0 0;color:var(--muted);font-weight:600}
+#out{margin:10px 0 0}
+.download-button{background:var(--accent);color:var(--on-accent)}
+.download-button[hidden]{display:none}
+details{margin-top:20px;border-top:1px solid var(--line);padding-top:15px}
+summary{width:max-content;max-width:100%;color:var(--accent);font-weight:680;cursor:pointer}
+.details-copy{margin:8px 0 0;color:var(--muted);font-size:.92rem}
+.install-panel{margin:18px 0 0;padding:15px 16px;border:1px solid var(--line);
+ border-radius:15px;background:var(--soft)}
+.install-panel p{margin:0;color:var(--muted);font-size:.92rem}
+.install-panel button{margin-top:12px}
+.signature{display:flex;flex-direction:column;align-items:center;gap:2px;margin:28px auto 10px}
+.signature-mark{width:38px;height:38px}
+.signature-name{font-size:1.2rem;font-weight:780;letter-spacing:.16em;text-transform:lowercase;
+ background:linear-gradient(110deg,#17638a,#39a883 70%,#c08a45);background-clip:text;color:transparent}
+.signature-caption{color:var(--muted);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase}
+@media(max-width:480px){
+ body{padding:12px 12px max(16px,env(safe-area-inset-bottom))}
+ main{margin:12px auto 0}
+ .card{border-radius:20px;padding:24px 20px}
+ .brand{margin-bottom:22px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<section class="card" aria-labelledby="title">
+ <header class="brand">
+  <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+   <rect x="2" y="2" width="60" height="60" rx="19" fill="var(--soft)"/>
+   <path d="M17 43V20l15 15 15-15v23" fill="none" stroke="var(--accent)" stroke-linecap="round" stroke-linejoin="round" stroke-width="5"/>
+   <path d="M42 43h6V31" fill="none" stroke="#39a883" stroke-linecap="round" stroke-width="4"/>
+  </svg>
+  <div><h1 id="title">Swapfile</h1><p class="tagline">A simple, private file converter.</p></div>
+ </header>
+ <p class="privacy"><span class="privacy-mark" aria-hidden="true"></span>Files stay on this device</p>
+ <div class="field">
+  <label for="f">Choose a file</label>
+  <input type="file" id="f" accept=".pdf,.docx,.xlsx,.xls,.csv,.md,image/*" aria-describedby="fileHint">
+  <p class="hint" id="fileHint">No account needed. Your file is not uploaded.</p>
+ </div>
+ <div class="field">
+  <label for="t">Convert to</label>
+  <select id="t" disabled aria-label="Choose an output format"></select>
+ </div>
+ <button id="go" type="button" disabled>Convert file</button>
+ <p class="status" id="msg" role="status" aria-live="polite" aria-atomic="true"></p>
+ <p id="out" aria-live="polite"></p>
+ <details>
+  <summary>Need text from a scanned PDF?</summary>
+  <p class="details-copy">English OCR runs on this device. Prepare its model once while online (about 22 MB) to use OCR offline.</p>
+  <button class="secondary" id="prepareOcr" type="button">Prepare English OCR for offline use</button>
+ </details>
+ <aside class="install-panel">
+  <p id="installHelp">Install Swapfile free for quick access. Visit once while online so the app can save its files for offline use.</p>
+  <button id="installApp" type="button" hidden>Install Swapfile</button>
+ </aside>
+ <p class="hint">PDF-to-Word can extract editable text or keep pages as images. Word-to-PDF keeps basic formatting; complex layouts may vary.</p>
+</section>
+<footer class="signature" aria-label="Msangi">
+ <svg class="signature-mark" viewBox="0 0 48 48" role="img" aria-label="M mark">
+  <defs><linearGradient id="msangiGradient" x1="5" y1="8" x2="42" y2="40" gradientUnits="userSpaceOnUse"><stop stop-color="#17638a"/><stop offset=".62" stop-color="#39a883"/><stop offset="1" stop-color="#c08a45"/></linearGradient></defs>
+  <path d="M8 36V12l16 17 16-17v24M32 36h8V26" fill="none" stroke="url(#msangiGradient)" stroke-linecap="round" stroke-linejoin="round" stroke-width="4.2"/>
+ </svg>
+ <span class="signature-name">msangi</span>
+ <span class="signature-caption">Made with care</span>
+</footer>
+</main>
+<script src="./vendor/jspdf.umd.min.js"></script>
+<script src="./vendor/mammoth.browser.min.js"></script>
+<script src="./vendor/xlsx.full.min.js"></script>
+<script src="./vendor/jszip.min.js"></script>
+<script src="./vendor/html2canvas.min.js"></script>
+<script src="./vendor/markdown-it.umd.min.js"></script>
+<script src="./vendor/ocr/tesseract.min.js"></script>
+<script type="module">
+import * as pdfjsLib from './vendor/pdf.min.mjs';
+const $=id=>document.getElementById(id);
+const sheet=['Excel (.xlsx)','CSV','JSON'];
+const OCR_CACHE='swapfile-ocr-v1';
+const OCR_ASSETS=[
+ 'vendor/ocr/worker.min.js',
+ 'vendor/ocr/core/tesseract-core-lstm.wasm.js',
+ 'vendor/ocr/core/tesseract-core-lstm.wasm',
+ 'vendor/ocr/core/tesseract-core-simd-lstm.wasm.js',
+ 'vendor/ocr/core/tesseract-core-simd-lstm.wasm',
+ 'vendor/ocr/core/tesseract-core-relaxedsimd-lstm.wasm.js',
+ 'vendor/ocr/core/tesseract-core-relaxedsimd-lstm.wasm',
+ 'vendor/ocr/lang/eng.traineddata.gz'
+];
+const markdown=window.markdownit({html:false,linkify:false,typographer:false});
+const options={pdf:['Word (.docx)','Word (.docx; keep layout)','Text','JPG images (zip)'],docx:['PDF','Text','Web page'],xlsx:sheet,xls:sheet,csv:sheet,md:['HTML','PDF','Text'],image:['JPG','PNG','WEBP','PDF']};
+let file,kind,downloadUrl;
+$('f').onchange=()=>{if(downloadUrl){URL.revokeObjectURL(downloadUrl);downloadUrl=undefined}
+ file=$('f').files[0];$('out').textContent='';if(!file)return;
+ const ext=file.name.split('.').pop().toLowerCase();
+ kind=file.type.startsWith('image/')?'image':ext;
+ const list=(options[kind]||[]).filter(o=>!(ext==='csv'&&o==='CSV'));
+ $('t').replaceChildren(...list.map(o=>new Option(o)));
+ $('t').disabled=$('go').disabled=!list.length;
+ $('msg').textContent=list.length?'':'This file type is not supported yet.'};
+async function prepareOfflineOcr(){
+ $('prepareOcr').disabled=true;$('msg').textContent='Preparing English OCR for offline use…';
+ try{
+  const cache=await caches.open(OCR_CACHE);
+  for(let i=0;i<OCR_ASSETS.length;i++){
+   const url=new URL(OCR_ASSETS[i],location.href);
+   if(!await cache.match(url)){
+    const response=await fetch(url);
+    if(!response.ok)throw Error(`Could not download OCR asset (${response.status}): ${OCR_ASSETS[i]}`);
+    await cache.put(url,response);
+   }
+   $('msg').textContent=`Preparing offline OCR: ${i+1} of ${OCR_ASSETS.length} files`;
+  }
+  $('msg').textContent='English OCR is ready for offline use.';
+  $('prepareOcr').textContent='English OCR is ready offline';
+ }catch(e){$('msg').textContent='Could not prepare OCR: '+(e instanceof Error?e.message:String(e))}
+ finally{$('prepareOcr').disabled=false}
+}
+$('prepareOcr').onclick=prepareOfflineOcr;
+async function offlineOcrReady(){
+ const cache=await caches.open(OCR_CACHE);
+ const results=await Promise.all(OCR_ASSETS.map(path=>cache.match(new URL(path,location.href))));
+ return results.every(Boolean);
+}
+const textBlob=(s,type='text/plain')=>new Blob([s],{type});
+const toBlob=(c,type)=>new Promise((ok,no)=>c.toBlob(b=>b&&b.type===type?ok(b):no(Error('This browser cannot save that format.')),type,.92));
+const esc=s=>s.replace(/[\x00-\x08\x0b\x0c\x0e-\x1f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+async function docx(text){
+ const z=new JSZip(),pages=text.split('\f');let body='';
+ pages.forEach((page,index)=>{
+  body+=page.split('\n').map(line=>'<w:p><w:r><w:t xml:space="preserve">'+esc(line)+'</w:t></w:r></w:p>').join('');
+  if(index<pages.length-1)body+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+ });
+ z.file('[Content_Types].xml','<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+ z.file('_rels/.rels','<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ z.file('word/document.xml','<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+body+'<w:sectPr/></w:body></w:document>');
+ return z.generateAsync({type:'blob'});
+}
+async function docxWithPageImages(pages){
+ const z=new JSZip(),first=pages[0],pageWidth=first.width, pageHeight=first.height;
+ const emu=value=>Math.round(value*9525),twips=value=>Math.round(value*15);
+ const relationships=pages.map((_,i)=>`<Relationship Id="image${i+1}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/page-${i+1}.jpg"/>`).join('');
+ let body='';
+ for(let i=0;i<pages.length;i++){
+  const page=pages[i],scale=Math.min(pageWidth/page.width,pageHeight/page.height);
+  const width=emu(page.width*scale),height=emu(page.height*scale);
+  const bytes=await page.blob.arrayBuffer();
+  z.file(`word/media/page-${i+1}.jpg`,bytes);
+  if(i)body+='<w:p><w:r><w:br w:type="page"/></w:r></w:p>';
+  body+=`<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:drawing><wp:inline distT="0" distB="0" distL="0" distR="0"><wp:extent cx="${width}" cy="${height}"/><wp:docPr id="${i+1}" name="PDF page ${i+1}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${i+1}" name="PDF page ${i+1}"/><pic:cNvPicPr><a:picLocks noChangeAspect="1"/></pic:cNvPicPr></pic:nvPicPr><pic:blipFill><a:blip r:embed="image${i+1}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${width}" cy="${height}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r></w:p>`;
+ }
+ z.file('[Content_Types].xml','<?xml version="1.0"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="jpg" ContentType="image/jpeg"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>');
+ z.file('_rels/.rels','<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>');
+ z.file('word/_rels/document.xml.rels',`<?xml version="1.0"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${relationships}</Relationships>`);
+ z.file('word/document.xml',`<?xml version="1.0"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><w:body>${body}<w:sectPr><w:pgSz w:w="${twips(pageWidth)}" w:h="${twips(pageHeight)}"/><w:pgMar w:top="0" w:right="0" w:bottom="0" w:left="0" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr></w:body></w:document>`);
+ return z.generateAsync({type:'blob'});
+}
+async function renderPdfPage(page,requestedScale,maxPixels){
+ const base=page.getViewport({scale:1});
+ const scale=Math.min(requestedScale,Math.sqrt(maxPixels/(base.width*base.height)));
+ if(!Number.isFinite(scale)||scale<0.2)throw Error('This PDF page is too large to render safely on this device.');
+ const viewport=page.getViewport({scale}),canvas=document.createElement('canvas');
+ canvas.width=Math.ceil(viewport.width);canvas.height=Math.ceil(viewport.height);
+ await page.render({canvasContext:canvas.getContext('2d'),viewport}).promise;
+ return{canvas,scale,width:base.width,height:base.height};
+}
+function extractPdfText(items){
+ let text='',previous=null;
+ for(const item of items){
+  if(!item.str)continue;
+  if(previous){
+   const size=Math.max(1,item.height||previous.height||1);
+   const newLine=previous.hasEOL||Math.abs((previous.transform[5]||0)-(item.transform[5]||0))>size*0.45;
+   if(newLine)text+='\n';
+   else{
+    const gap=(item.transform[4]||0)-((previous.transform[4]||0)+(previous.width||0));
+    if(gap>size*0.15&&!/\s$/.test(previous.str)&&!/^\s/.test(item.str))text+=' ';
+   }
+  }
+  text+=item.str;previous=item;
+ }
+ return text.trim();
+}
+async function createOcrWorker(){
+ if(!await offlineOcrReady())throw Error('OCR is not prepared. Connect, then select “Prepare English OCR for offline use” first.');
+ return Tesseract.createWorker('eng',1,{
+  workerPath:new URL('./vendor/ocr/worker.min.js',location.href).href,
+  corePath:new URL('./vendor/ocr/core/',location.href).href,
+  langPath:new URL('./vendor/ocr/lang',location.href).href,
+  workerBlobURL:false,
+  cacheMethod:'none',
+  gzip:true,
+  logger:m=>{if(m.status)$('msg').textContent=`OCR: ${m.status}${m.progress?` ${Math.round(m.progress*100)}%`:''}`}
+ });
+}
+async function fromPdf(to){
+ pdfjsLib.GlobalWorkerOptions.workerSrc='./vendor/pdf.worker.min.mjs';
+ const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer(),isEvalSupported:false}).promise;
+ const zip=new JSZip(),pageTexts=[],layoutPages=[];let ocrWorker=null;
+ try{
+  for(let n=1;n<=pdf.numPages;n++){
+   $('msg').textContent=`Page ${n} of ${pdf.numPages}`;
+   const page=await pdf.getPage(n);
+   if(to==='JPG images (zip)'||to.includes('keep layout')){
+    const rendered=await renderPdfPage(page,1.5,8_000_000),blob=await toBlob(rendered.canvas,'image/jpeg');
+    if(to==='JPG images (zip)')zip.file(`page-${n}.jpg`,blob);
+    else layoutPages.push({blob,width:rendered.width,height:rendered.height});
+    rendered.canvas.width=0;rendered.canvas.height=0;
+   }else{
+    const content=await page.getTextContent();let pageText=extractPdfText(content.items);
+    if(!pageText){
+     if(!ocrWorker)ocrWorker=await createOcrWorker();
+     $('msg').textContent=`Running on-device OCR: page ${n} of ${pdf.numPages}`;
+     const rendered=await renderPdfPage(page,2.5,6_000_000);
+     try{pageText=(await ocrWorker.recognize(rendered.canvas)).data.text.trim()}
+     finally{rendered.canvas.width=0;rendered.canvas.height=0}
+    }
+    pageTexts.push(pageText);
+   }
+   page.cleanup();
+  }
+ }finally{if(ocrWorker)await ocrWorker.terminate()}
+ if(to==='JPG images (zip)')return[await zip.generateAsync({type:'blob'}),'zip'];
+ if(to.includes('keep layout'))return[await docxWithPageImages(layoutPages),'docx'];
+ const text=pageTexts.join('\n\n');
+ if(!text.trim())throw Error('No text found, including after OCR.');
+ return to==='Text'?[textBlob(text),'txt']:[await docx(pageTexts.join('\f')),'docx'];
+}
+async function htmlToPdf(html){
+ const container=document.createElement('article'),template=document.createElement('template'),style=document.createElement('style');
+ style.textContent='body{font:16px/1.45 Arial,sans-serif;color:#111}h1{font-size:28px}h2{font-size:23px}h3{font-size:19px}p{margin:0 0 12px}table{border-collapse:collapse;width:100%}td,th{border:1px solid #777;padding:5px}img{max-width:100%;height:auto}pre{white-space:pre-wrap}';
+ template.innerHTML=html;container.style.cssText='position:fixed;left:0;top:0;width:760px;padding:24px;box-sizing:border-box;background:#fff;color:#111;z-index:-1';
+ container.append(style,template.content.cloneNode(true));document.body.append(container);
+ try{
+  const pdf=new jspdf.jsPDF({unit:'pt',format:'a4'});
+  await pdf.html(container,{margin:[36,36,36,36],autoPaging:'text',width:523,windowWidth:760,html2canvas:{scale:1,backgroundColor:'#ffffff',logging:false,useCORS:false}});
+  return pdf.output('blob');
+ }finally{container.remove()}
+}
+async function fromDocx(to){
+ const data={arrayBuffer:await file.arrayBuffer()},converted=await mammoth.convertToHtml(data);
+ if(to==='Web page')return[textBlob('<!doctype html><meta charset="utf-8">'+converted.value,'text/html'),'html'];
+ const text=(await mammoth.extractRawText(data)).value;
+ if(to==='Text')return[textBlob(text),'txt'];
+ return[await htmlToPdf(converted.value),'pdf'];
+}
+async function fromMarkdown(to){
+ const html=markdown.render(await file.text());
+ if(to==='HTML')return[textBlob('<!doctype html><meta charset="utf-8"><article>'+html+'</article>','text/html'),'html'];
+ if(to==='PDF')return[await htmlToPdf(html),'pdf'];
+ const container=document.createElement('div');container.innerHTML=html;
+ const lines=Array.from(container.children).map(el=>{
+  if(el.localName==='ul')return Array.from(el.children).map(item=>'- '+item.textContent).join('\n');
+  if(el.localName==='ol')return Array.from(el.children).map((item,index)=>`${index+1}. ${item.textContent}`).join('\n');
+  if(el.localName==='blockquote')return el.textContent.split('\n').map(line=>'> '+line).join('\n');
+  return el.textContent;
+ });
+ return[textBlob(lines.join('\n\n')),'txt'];
+}
+async function fromSheet(to){
+ const wb=kind==='csv'?XLSX.read(await file.text(),{type:'string',raw:true}):XLSX.read(await file.arrayBuffer());
+ const ws=wb.Sheets[wb.SheetNames[0]];
+ if(to==='CSV')return[textBlob('\ufeff'+XLSX.utils.sheet_to_csv(ws),'text/csv'),'csv'];
+ if(to==='JSON')return[textBlob(JSON.stringify(XLSX.utils.sheet_to_json(ws),null,2),'application/json'),'json'];
+ return[new Blob([XLSX.write(wb,{type:'array',bookType:'xlsx'})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),'xlsx']}
+async function fromImage(to){const img=await createImageBitmap(file),c=document.createElement('canvas');
+ c.width=img.width;c.height=img.height;const x=c.getContext('2d');
+ if(to!=='PNG'&&to!=='WEBP'){x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height)}x.drawImage(img,0,0);
+ if(to==='PDF'){const d=new jspdf.jsPDF({unit:'px',format:[c.width,c.height],orientation:c.width>c.height?'l':'p',hotfixes:['px_scaling']});
+  d.addImage(c.toDataURL('image/jpeg',.92),'JPEG',0,0,c.width,c.height);return[d.output('blob'),'pdf']}
+ const e=to.toLowerCase();return[await toBlob(c,'image/'+(e==='jpg'?'jpeg':e)),e]}
+$('go').onclick=async()=>{
+ $('go').disabled=true;$('f').disabled=true;$('t').disabled=true;$('prepareOcr').disabled=true;
+ if(downloadUrl){URL.revokeObjectURL(downloadUrl);downloadUrl=undefined}
+ $('out').textContent='';$('msg').textContent='Converting…';
+ try{
+  const run=kind==='pdf'?fromPdf:kind==='docx'?fromDocx:kind==='md'?fromMarkdown:kind==='image'?fromImage:fromSheet;
+  const [blob,ext]=await run($('t').value),a=document.createElement('a');
+  downloadUrl=URL.createObjectURL(blob);a.href=downloadUrl;
+  a.download=file.name.replace(/\.[^.]+$/,'')+'.'+ext;
+  a.className='download-button';a.textContent='Download '+a.download;
+  $('out').append(a);$('msg').textContent='Your converted file is ready.';
+ }catch(e){$('msg').textContent='Could not convert: '+(e instanceof Error?e.message:String(e))}
+ finally{
+  $('f').disabled=false;$('prepareOcr').disabled=false;
+  $('t').disabled=!(options[kind]||[]).length;
+  $('go').disabled=!file||!($('t').options.length);
+ }
+};
+const installButton=$('installApp'),installHelp=$('installHelp');
+let installPrompt=null;
+const isIos=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const isAndroid=/android/i.test(navigator.userAgent);
+const isInstalled=window.matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+if(isInstalled){
+ installHelp.textContent='Swapfile is installed. Open it from your home screen for offline use.';
+}else if(isIos){
+ installHelp.textContent='On iPhone or iPad, open this page in Safari, tap Share, then choose “Add to Home Screen”. Install is free.';
+}else if(isAndroid){
+ installButton.hidden=false;
+ installHelp.textContent='Install free from Chrome, or use the browser menu and choose “Install app” or “Add to Home screen”.';
+}
+window.addEventListener('beforeinstallprompt',event=>{
+ event.preventDefault();installPrompt=event;installButton.hidden=false;
+});
+installButton.onclick=async()=>{
+ if(!installPrompt){
+  installHelp.textContent=isAndroid?'In Chrome, open the menu (⋮) and tap “Install app” or “Add to Home screen”.':'Use your browser menu to install Swapfile.';
+  return;
+ }
+ installButton.disabled=true;
+ try{
+  await installPrompt.prompt();
+  const choice=await installPrompt.userChoice;
+  installHelp.textContent=choice.outcome==='accepted'?'Swapfile is installed. Open it from your home screen for offline use.':'Install was cancelled. You can install later from your browser menu.';
+  installPrompt=null;installButton.hidden=true;
+ }catch(e){
+  installHelp.textContent='The browser could not open its install prompt: '+(e instanceof Error?e.message:String(e));
+ }finally{installButton.disabled=false}
+};
+window.addEventListener('appinstalled',()=>{
+ installHelp.textContent='Swapfile is installed. Open it from your home screen for offline use.';
+ installButton.hidden=true;
+});
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('./sw.js').catch(e=>{
+  installHelp.textContent='Offline app support could not start: '+(e instanceof Error?e.message:String(e));
+ });
+}
+</script></body></html>

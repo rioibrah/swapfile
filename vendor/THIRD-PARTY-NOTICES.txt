@@ -1,0 +1,53 @@
+Swapfile bundles the following third-party libraries:
+
+PDF.js 6.5.438
+License: Apache-2.0
+License text: licenses/pdf.js-LICENSE
+Source: https://cdnjs.cloudflare.com/ajax/libs/pdf.js/6.5.438/
+
+jsPDF 4.2.1
+License: MIT
+License text: licenses/jsPDF-LICENSE
+Source: https://cdnjs.cloudflare.com/ajax/libs/jspdf/4.2.1/
+
+Mammoth.js 1.13.1
+License: BSD-2-Clause
+License text: licenses/mammoth-LICENSE
+Source: https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.13.1/
+
+SheetJS Community Edition 0.20.3
+License: Apache-2.0
+License text: licenses/SheetJS-LICENSE
+Source: https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js
+
+JSZip 3.10.2
+License: MIT
+License text: licenses/JSZip-LICENSE
+Source: https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.2/
+
+html2canvas 1.4.1
+License: MIT
+License text: licenses/html2canvas-LICENSE
+Source: https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/
+
+markdown-it 15.2.2
+License: MIT
+License text: licenses/markdown-it-LICENSE
+Source: https://cdnjs.cloudflare.com/ajax/libs/markdown-it/15.2.2/
+
+Tesseract.js 7.0.0
+License: Apache-2.0
+License text: ocr/tesseract-LICENSE
+Bundled dependency notices: ocr/tesseract-bundle-LICENSE.txt, ocr/worker-bundle-LICENSE.txt
+Source: https://www.npmjs.com/package/tesseract.js
+
+Tesseract.js-core 7.0.0
+License: Apache-2.0
+License text: ocr/core-LICENSE
+Source: https://www.npmjs.com/package/tesseract.js-core
+
+English OCR model from tessdata_fast 4.0.0
+License: Apache-2.0
+License text: ocr/tessdata_fast-LICENSE
+Model file: ocr/lang/eng.traineddata.gz
+Source: https://github.com/tesseract-ocr/tessdata_fast
